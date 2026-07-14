@@ -1,0 +1,22 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "c79c141b06f3",
+  "session_id": "68bdb866-32c5-429e-9d34-79633a172276",
+  "strategy": "import",
+  "created_at": "2026-07-13T14:36:20.882Z",
+  "checkpoints_count": 1,
+  "files_touched": null,
+  "agent": "Claude Code",
+  "model": "claude-opus-4-8",
+  "checkpoint_transcript_start": 1066,
+  "transcript_lines_at_start": 1066,
+  "compact_transcript_start": 250,
+  "token_usage": {
+    "input_tokens": 2,
+    "cache_creation_tokens": 29,
+    "cache_read_tokens": 367274,
+    "output_tokens": 1014,
+    "api_call_count": 1
+  },
+  "kind": "imported"
+}
