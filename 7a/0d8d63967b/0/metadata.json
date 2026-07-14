@@ -1,0 +1,83 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "7a0d8d63967b",
+  "session_id": "68bdb866-32c5-429e-9d34-79633a172276",
+  "strategy": "manual-commit",
+  "created_at": "2026-07-14T15:18:19.882531Z",
+  "branch": "main",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "Sources/ClaudeWatcher/AgentAdapter.swift",
+    "Sources/ClaudeWatcher/ClaudeAdapter.swift",
+    "Sources/ClaudeWatcher/AgentRegistry.swift",
+    "Sources/ClaudeWatcher/Status.swift",
+    "Sources/ClaudeWatcher/PRChecker.swift",
+    "Sources/ClaudeWatcher/AgentsModel.swift",
+    "Sources/ClaudeWatcher/AppDelegate.swift",
+    "specs/0001-agent-adapters.md",
+    "AGENTS.md"
+  ],
+  "agent": "Claude Code",
+  "model": "",
+  "turn_id": "007dae6da4b5",
+  "checkpoint_transcript_start": 1583,
+  "transcript_lines_at_start": 1583,
+  "compact_transcript_start": 374,
+  "token_usage": {
+    "input_tokens": 40,
+    "cache_creation_tokens": 25394,
+    "cache_read_tokens": 11273429,
+    "output_tokens": 24116,
+    "api_call_count": 20
+  },
+  "session_metrics": {
+    "turn_count": 9
+  },
+  "summary": {
+    "intent": "Execute Phase 1 of a planned refactor to introduce an AgentAdapter abstraction layer in claude-watcher, moving Claude-specific logic behind adapters while preserving identical behavior in the popover/menu-bar UI.",
+    "outcome": "Successfully introduced AgentAdapter protocol, ClaudeAdapter, and AgentRegistry; rewired AgentsModel, Status, PRChecker, and AppDelegate to route through the registry; verified the full pipeline renders correctly after fixing a formatting bug that initially masked the verification hook; updated spec docs and AGENTS.md, then committed and pushed.",
+    "learnings": {
+      "repo": [
+        "claude-watcher uses a spec-driven workflow with numbered specs in specs/ (e.g. specs/0001-agent-adapters.md) that track phase status and are updated alongside code changes.",
+        "AGENTS.md serves as a source map for the project and must be kept in sync when new files/modules are added.",
+        "AppDelegate.swift had a pre-existing formatting artifact where `watcher?.start() }` was collapsed onto one line, which caused a verification hook to silently fail to attach without erroring."
+      ],
+      "code": [
+        {
+          "path": "Sources/ClaudeWatcher/AppDelegate.swift",
+          "finding": "watcher?.start() and its closing brace were collapsed onto a single line, an old formatting artifact that prevented a debug hook from pattern-matching and attaching correctly."
+        }
+      ],
+      "workflow": [
+        "When verifying a refactor 'behaves identically,' confirming the app launches without crashing is insufficient — must confirm the actual render/hook path was exercised, since a silently non-attaching hook can give false confidence that verification occurred.",
+        "For zero-behavior-change refactors, temporarily inserting a verification hook, confirming it fires through the full pipeline, then removing it is an effective pattern to prove equivalence before committing."
+      ]
+    },
+    "friction": [
+      "Initial verification hook didn't actually attach because it didn't match the current (malformed) code pattern in AppDelegate.swift, leading to a false-positive 'alive' check that only proved process launch, not popover rendering.",
+      "Had to read the file and discover the collapsed-line formatting artifact before the hook could be correctly inserted."
+    ],
+    "open_items": []
+  },
+  "initial_attribution": {
+    "calculated_at": "2026-07-14T15:18:06.066021Z",
+    "agent_lines": 167,
+    "agent_removed": 35,
+    "human_added": 0,
+    "human_modified": 0,
+    "human_removed": 0,
+    "total_committed": 167,
+    "total_lines_changed": 202,
+    "agent_percentage": 100,
+    "metric_version": 2
+  },
+  "prompt_attributions": [
+    {
+      "checkpoint_number": 1,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 0,
+      "agent_lines_removed": 0
+    }
+  ]
+}

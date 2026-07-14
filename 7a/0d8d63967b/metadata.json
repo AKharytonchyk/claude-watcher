@@ -1,0 +1,34 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "7a0d8d63967b",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "AGENTS.md",
+    "Sources/ClaudeWatcher/AgentAdapter.swift",
+    "Sources/ClaudeWatcher/AgentRegistry.swift",
+    "Sources/ClaudeWatcher/AgentsModel.swift",
+    "Sources/ClaudeWatcher/AppDelegate.swift",
+    "Sources/ClaudeWatcher/ClaudeAdapter.swift",
+    "Sources/ClaudeWatcher/PRChecker.swift",
+    "Sources/ClaudeWatcher/Status.swift",
+    "specs/0001-agent-adapters.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/7a/0d8d63967b/0/metadata.json",
+      "transcript": "/7a/0d8d63967b/0/full.jsonl",
+      "compact_transcript": "/7a/0d8d63967b/0/transcript.jsonl",
+      "content_hash": "/7a/0d8d63967b/0/content_hash.txt",
+      "prompt": "/7a/0d8d63967b/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 40,
+    "cache_creation_tokens": 25394,
+    "cache_read_tokens": 11273429,
+    "output_tokens": 24116,
+    "api_call_count": 20
+  }
+}
