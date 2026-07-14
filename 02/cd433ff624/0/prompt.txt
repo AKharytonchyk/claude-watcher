@@ -1,0 +1,2 @@
+I don't like the description, we probably don't need the details of overall agent, we can get it from the folder name that should be as folder or editable dunno can leave as is 
+in desc we should have last intent and maybe a brunk that we are on some indecation if a PR is opened,
