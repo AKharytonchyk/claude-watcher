@@ -1,0 +1,27 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "54c0de23bfee",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 6,
+  "files_touched": [
+    ".gitignore",
+    "CLAUDE.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/54/c0de23bfee/0/metadata.json",
+      "transcript": "/54/c0de23bfee/0/full.jsonl",
+      "compact_transcript": "/54/c0de23bfee/0/transcript.jsonl",
+      "content_hash": "/54/c0de23bfee/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 6,
+    "cache_creation_tokens": 7878,
+    "cache_read_tokens": 1561560,
+    "output_tokens": 6188,
+    "api_call_count": 3
+  }
+}

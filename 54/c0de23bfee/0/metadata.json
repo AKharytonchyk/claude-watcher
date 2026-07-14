@@ -1,0 +1,61 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "54c0de23bfee",
+  "session_id": "68bdb866-32c5-429e-9d34-79633a172276",
+  "strategy": "manual-commit",
+  "created_at": "2026-07-14T11:09:44.252629Z",
+  "branch": "main",
+  "checkpoints_count": 6,
+  "files_touched": [
+    ".gitignore",
+    "CLAUDE.md"
+  ],
+  "agent": "Claude Code",
+  "model": "",
+  "turn_id": "5c43dbc3759c",
+  "checkpoint_transcript_start": 1496,
+  "transcript_lines_at_start": 1496,
+  "compact_transcript_start": 355,
+  "token_usage": {
+    "input_tokens": 6,
+    "cache_creation_tokens": 7878,
+    "cache_read_tokens": 1561560,
+    "output_tokens": 6188,
+    "api_call_count": 3
+  },
+  "session_metrics": {
+    "turn_count": 6
+  },
+  "summary": {
+    "intent": "Push a set of local commits to the public claude-watcher repo.",
+    "outcome": "Discovered that `git add -A` had swept local tooling files (.claude/, .entire/, CLAUDE.md) into the commit that was already pushed publicly; verified no secrets were exposed, then untracked and gitignored those files and pushed a cleanup commit.",
+    "learnings": {
+      "repo": [
+        "This repo (claude-watcher) is public, so any accidentally committed files are immediately exposed — no grace period to fix before push.",
+        ".claude/ and .entire/ are local developer tooling config (Claude Code hooks and the `entire` CLI's settings), not part of the claude-watcher product, and should be gitignored rather than tracked."
+      ],
+      "code": [],
+      "workflow": [
+        "Avoid `git add -A`/`git add .` for commits in this repo — it silently pulls in untracked local tooling directories; stage files explicitly instead.",
+        "After any accidental commit of unknown files, scan for secrets (tokens, emails, absolute /Users/ paths, corp references) before deciding remediation, even if the repo is public and push already happened.",
+        "When cleaning up an accidental commit, confirm the files only appeared in the single recent commit before rewriting history vs. just removing+gitignoring going forward."
+      ]
+    },
+    "friction": [
+      "Used `git add -A` which caused untracked local config/tooling files to be committed and pushed to a public repo without review."
+    ],
+    "open_items": []
+  },
+  "initial_attribution": {
+    "calculated_at": "2026-07-14T11:09:34.798527Z",
+    "agent_lines": 4,
+    "agent_removed": 125,
+    "human_added": 0,
+    "human_modified": 0,
+    "human_removed": 0,
+    "total_committed": 4,
+    "total_lines_changed": 213,
+    "agent_percentage": 60.56338028169014,
+    "metric_version": 2
+  }
+}
