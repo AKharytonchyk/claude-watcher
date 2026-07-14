@@ -1,0 +1,1 @@
+If we want a config to enable codex how would it look like?
