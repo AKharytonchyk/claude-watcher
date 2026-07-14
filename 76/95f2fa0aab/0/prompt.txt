@@ -1,0 +1,3 @@
+create a private repo 
+commit changes and publish
+add all tags for the discovery prepare it to go public
