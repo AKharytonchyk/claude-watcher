@@ -1,0 +1,2 @@
+I don't think we need a second popup when hovering withing a popup 
+it would be better if clicking on the agent would lead us to iterm window/tab where it's in is that possible?
