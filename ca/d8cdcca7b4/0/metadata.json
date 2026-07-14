@@ -1,0 +1,81 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "cad8cdcca7b4",
+  "session_id": "68bdb866-32c5-429e-9d34-79633a172276",
+  "strategy": "manual-commit",
+  "created_at": "2026-07-14T15:38:51.140837Z",
+  "branch": "main",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "Sources/ClaudeWatcher/AgentAdapter.swift",
+    "Sources/ClaudeWatcher/ClaudeAdapter.swift",
+    "Sources/ClaudeWatcher/AgentsModel.swift",
+    "Sources/ClaudeWatcher/PopoverView.swift",
+    "specs/0001-agent-adapters.md"
+  ],
+  "agent": "Claude Code",
+  "model": "",
+  "turn_id": "671b10545c09",
+  "checkpoint_transcript_start": 1673,
+  "transcript_lines_at_start": 1673,
+  "compact_transcript_start": 397,
+  "token_usage": {
+    "input_tokens": 44,
+    "cache_creation_tokens": 23554,
+    "cache_read_tokens": 12891700,
+    "output_tokens": 16387,
+    "api_call_count": 22
+  },
+  "session_metrics": {
+    "turn_count": 10
+  },
+  "summary": {
+    "intent": "Implement Phase 2 of the provider-badge feature in claude-watcher: wire a provider symbol/name through the agent data model and render a monochrome badge on session rows, scoped by the project's design constraints.",
+    "outcome": "Provider badge groundwork completed and verified — providerID/symbol/name now flow from AgentSession through AgentVM to PopoverView, the badge renders only when more than one distinct provider is present (hidden while Claude-only), the spec doc was updated to mark Phase 2 done, and the change was committed and pushed.",
+    "learnings": {
+      "repo": [
+        "Design constraint (per project Constitution): only one color system is allowed — the state dot — so the new provider badge must be monochrome, not colored.",
+        "Provider badge is intentionally hidden unless the session list contains more than one distinct agent/provider type, per Mikael's feedback about avoiding UI noise; today with Claude-only usage it stays invisible but is fully wired for a future Codex adapter.",
+        "'sparkle' was chosen as the SF Symbol/glyph representing the Claude provider badge."
+      ],
+      "code": [
+        {
+          "path": "Sources/ClaudeWatcher/PopoverView.swift",
+          "finding": "The `showProvider` computed property must have an explicit `return` when made multi-statement (e.g. when temporarily forcing a test path) — omitting it fails the build silently enough that a subsequent 'is it alive' check can end up running the stale prior binary instead of catching the compile error."
+        }
+      ],
+      "workflow": [
+        "To verify a UI branch that isn't reachable with current real data (e.g. multi-provider path with only Claude installed), temporarily force the condition in code, rebuild, visually confirm both branches render correctly, then remove the temporary test hooks before committing.",
+        "After a build+verify step, don't assume the running app reflects the latest code — confirm the build actually succeeded, since a failed build can leave the previous binary running and give a false positive."
+      ]
+    },
+    "friction": [
+      "A build failure went unnoticed initially because the app that was checked for 'aliveness' was still running the previous (stale) binary, masking a real compile error (missing return in a multi-statement computed property)."
+    ],
+    "open_items": [
+      "Provider badge logic is unverified against a real second provider (e.g. Codex) — it has only been exercised via a temporarily forced code path, not live multi-provider data.",
+      "Phase 3 of the agent-adapters spec (0001-agent-adapters.md) is presumably still pending."
+    ]
+  },
+  "initial_attribution": {
+    "calculated_at": "2026-07-14T15:38:29.757497Z",
+    "agent_lines": 33,
+    "agent_removed": 6,
+    "human_added": 0,
+    "human_modified": 0,
+    "human_removed": 0,
+    "total_committed": 33,
+    "total_lines_changed": 39,
+    "agent_percentage": 100,
+    "metric_version": 2
+  },
+  "prompt_attributions": [
+    {
+      "checkpoint_number": 1,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 0,
+      "agent_lines_removed": 0
+    }
+  ]
+}
