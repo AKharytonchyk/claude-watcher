@@ -1,0 +1,3 @@
+can we have icons in area selected with a red square clickable? working like a filter 
+- only one can be selected
+- u can unclick selected one
