@@ -1,0 +1,3 @@
+work on abstraction layer to be able to add multiple agents types
+i guess we also need a listener and adapters to have listener  abstract?
+can u make a plan

@@ -1,0 +1,116 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "09e7b58dc37d",
+  "session_id": "68bdb866-32c5-429e-9d34-79633a172276",
+  "strategy": "manual-commit",
+  "created_at": "2026-07-14T11:07:26.843526Z",
+  "branch": "main",
+  "checkpoints_count": 6,
+  "save_step_count": 3,
+  "files_touched": [],
+  "agent": "Claude Code",
+  "model": "",
+  "turn_id": "5c43dbc3759c",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 19810,
+    "cache_creation_tokens": 2854262,
+    "cache_read_tokens": 80599636,
+    "output_tokens": 399909,
+    "api_call_count": 311
+  },
+  "session_metrics": {
+    "turn_count": 6
+  },
+  "summary": {
+    "intent": "Design and build a native macOS menu-bar app that shows the status of running Claude Code agents (busy/idle/waiting) as colored icons with a dropdown for detail, then iteratively improve its UX, ship it as a public open-source project, and begin extending it to support multiple agent types (e.g. Codex).",
+    "outcome": "Built 'ClaudeWatcher', a dependency-free Swift/SwiftUI menu-bar app (compiled with swiftc, no Xcode) that reads ~/.claude/sessions, shows a compact per-state icon breakdown, a GitHub-styled native popover with last-intent/branch/PR/context-pressure info, click-to-jump-to-iTerm, filter chips, non-intrusive waiting-state pulse, and privacy hardening (offline switch, PRIVACY.md). Published it publicly on GitHub (AKharytonchyk/claude-watcher) with a v0.1.0 release, DMG, and Homebrew tap; ran an Apple-HIG-style UX review and applied its fixes (host-aware click/badge, project adjacency, calmer color use); started (mid-flight) a Codex-adapter abstraction refactor after researching how the competing project Irrlicht solves multi-agent 'waiting' detection.",
+    "learnings": {
+      "repo": [
+        "Claude Code writes live status to ~/.claude/sessions/<pid>.json with fields pid/name/cwd/status/version/timestamps; PID must be liveness-checked since files can linger after a crash.",
+        "The `status` field has more than busy/idle — a `waiting` status exists with a `waitingFor` reason.",
+        "Reverse-engineered the claude binary (v2.1.207): waitingFor is exactly one of `permission prompt`, `worker request`, `sandbox request`, `dialog open`, `input needed` — there is no distinct 'question' value, so tool-approval and interactive-question prompts are indistinguishable on disk.",
+        "The pending prompt/question is not flushed to the session transcript while blocking, so the transcript can't disambiguate waiting reasons either.",
+        "`status: shell` is another observed value that should be grouped with idle.",
+        "SwiftPM's Package.swift fails to link on this machine (Command Line Tools only, no Xcode) — building directly with `swiftc` and a bundling script (build-app.sh) works reliably, including for SwiftUI/NSHostingController and system materials/SF Symbols.",
+        "gh CLI auto-detects host+repo (including GitHub Enterprise) correctly only when run from inside the target repo directory; also needs a widened PATH when spawned from a GUI app so it can find git.",
+        "GitHub rejects pushes that expose a private commit email; fix by setting the GitHub noreply email repo-locally (not globally) and amending the author.",
+        "A bare `.gitignore` entry like `ClaudeWatcher` (meant for the built binary) also matches `Sources/ClaudeWatcher/`, silently excluding all source files — must anchor with a leading slash.",
+        "Homebrew casks needed a syntax fix for deprecated `depends_on`, and newer Homebrew requires a one-time `brew trust` for third-party casks.",
+        "Codex-desktop's `~/.codex` is an Electron app storing threads in SQLite + an atom-state blob, not clean PID-based session files like Claude Code, and the `codex` CLI isn't even on PATH — a much harder data source to adapt.",
+        "Irrlicht (github.com/ingo-eichhorst/Irrlicht) solves multi-agent 'needs you' detection via a ports-and-adapters `Agent` declaration (Identity/Process/Source/Control/Permissions) plus a heuristic 'waiting cue' pattern-matcher (trailing question / imperative phrases, i18n-normalized) since agents like Codex lack an explicit status field; it stores Codex sessions as dated JSONL under ~/.codex/sessions/YYYY/MM/DD."
+      ],
+      "code": [
+        {
+          "path": "Sources/ClaudeWatcher/Status.swift",
+          "finding": "waitingFor ternary mapped 5 values to red 'needs you' text; later relabeled to neutral wording since 'permission prompt' conflated tool approvals and user questions."
+        },
+        {
+          "path": "Sources/ClaudeWatcher/PopoverView.swift",
+          "finding": "ScrollView was greedy and always expanded to maxHeight regardless of filtered row count, causing a big empty gap; fixed by measuring content height via GeometryReader preference and capping at 440px."
+        },
+        {
+          "path": ".gitignore",
+          "finding": "Unanchored `ClaudeWatcher` pattern matched the Sources/ClaudeWatcher directory and excluded all source files from the initial commit; fixed by anchoring to `/ClaudeWatcher`."
+        }
+      ],
+      "workflow": [
+        "Before implementing a UI change driven by user complaints, verify the actual underlying data/mechanism (session files, binary strings, process trees) rather than guessing — this repeatedly caught real bugs (waiting status, gitignore glob, host detection).",
+        "Use a temporary auto-open hook on the popover to smoke-test SwiftUI rendering when direct interaction/screenshots aren't possible (Screen Recording permission was denied in this environment), then remove the hook before shipping.",
+        "PID → controlling tty (`ps -o tty=`) → AppleScript iTerm session lookup is a reliable way to focus the terminal tab for a given process.",
+        "Host terminal (iTerm vs VS Code vs Terminal.app) can be detected reliably by walking the process tree (ps -o ppid,comm) to the parent app.",
+        "Keep the 3s/FSEvents-driven state refresh path free of expensive work (transcript reads, gh network calls) — do those lazily/cached (mtime cache, ~90s PR cache) so opening the UI stays fast."
+      ]
+    },
+    "friction": [
+      "SwiftPM Package.swift wouldn't link under Command Line Tools only, requiring a switch to direct swiftc compilation.",
+      "Screen Recording permission was denied in this environment, blocking direct screenshots to verify UI rendering visually.",
+      "Native macOS tooltip created an unwanted 'double popup' UX that had to be redesigned into a single SwiftUI popover.",
+      "NSPopover + SwiftUI dynamic resize caused a padding/alignment drift bug and a separate greedy-ScrollView empty-gap bug when filtered row counts changed.",
+      "A gitignore glob bug silently excluded all Swift source files before the very first commit.",
+      "GitHub push was rejected due to private email exposure, requiring a noreply-email amend.",
+      "Homebrew cask had deprecated syntax and hit the newer 'untrusted tap' gate during verification.",
+      "Codex's data storage (Electron/SQLite, no PID-based session files, no explicit waiting status) makes multi-agent support significantly harder than the config toggle the user initially imagined.",
+      "User typo'd `open code .` instead of `code .`, causing a shell error."
+    ],
+    "open_items": [
+      "Tip/funding setup (Ko-fi, Buy Me a Coffee, BTC address) still blocked on user providing handles/address.",
+      "README explainer image mislabels the green dot as 'waiting' instead of 'idle' — cosmetic fix deferred.",
+      "v0.1.1 release not yet cut to ship the CWATCH_OFFLINE privacy toggle and PRIVACY.md in a downloadable build (currently only on main).",
+      "Codex adapter spike (replaying real ~/.codex/sessions/2026 JSONL, deriving a waiting-cue heuristic) not yet done — decision gate before building a full CodexAdapter.",
+      "App notarization/Apple Developer cert ($99/yr) not resolved — unsigned app may trigger Gatekeeper warnings.",
+      "Multi-agent adapter/registry refactor (AgentAdapter protocol, AgentRegistry, ClaudeAdapter/CodexAdapter split) planned in phases; Phase 1 (Claude-only refactor) not completed — work paused to first address host-aware focus/badge, project-adjacency ordering, and color-restraint UX fixes from the Apple-HIG-style review, which were implemented and just committed/pushed.",
+      "Future config surface for enabling multiple agents (CWATCH_AGENTS env var vs JSON config file vs Settings pane) decided in concept only, not implemented."
+    ]
+  },
+  "prompt_attributions": [
+    {
+      "checkpoint_number": 1,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 0,
+      "agent_lines_removed": 0
+    },
+    {
+      "checkpoint_number": 2,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 0,
+      "agent_lines_removed": 0
+    },
+    {
+      "checkpoint_number": 3,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 84,
+      "agent_lines_removed": 0
+    },
+    {
+      "checkpoint_number": 4,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 209,
+      "agent_lines_removed": 0
+    }
+  ]
+}
