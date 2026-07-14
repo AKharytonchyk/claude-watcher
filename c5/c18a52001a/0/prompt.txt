@@ -1,0 +1,1 @@
+How do u see notify-on-wait without "taking focus" or disturbin user? I have when some window pull the focus and opens like STEAM it really makes me mad when it openes over what I was working on
