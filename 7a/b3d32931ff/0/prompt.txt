@@ -1,0 +1,5 @@
+do we have overall governance as a part of spec kit or how we manage agentic development and guidelines?
+
+---
+
+yes
