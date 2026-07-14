@@ -3,8 +3,10 @@
   "checkpoint_id": "09e7b58dc37d",
   "strategy": "manual-commit",
   "branch": "main",
-  "checkpoints_count": 6,
-  "files_touched": null,
+  "checkpoints_count": 7,
+  "files_touched": [
+    "CLAUDE.md"
+  ],
   "sessions": [
     {
       "metadata": "/09/e7b58dc37d/0/metadata.json",
@@ -12,13 +14,20 @@
       "compact_transcript": "/09/e7b58dc37d/0/transcript.jsonl",
       "content_hash": "/09/e7b58dc37d/0/content_hash.txt",
       "prompt": "/09/e7b58dc37d/0/prompt.txt"
+    },
+    {
+      "metadata": "/09/e7b58dc37d/1/metadata.json",
+      "transcript": "/09/e7b58dc37d/1/full.jsonl",
+      "compact_transcript": "/09/e7b58dc37d/1/transcript.jsonl",
+      "content_hash": "/09/e7b58dc37d/1/content_hash.txt",
+      "prompt": "/09/e7b58dc37d/1/prompt.txt"
     }
   ],
   "token_usage": {
-    "input_tokens": 19810,
-    "cache_creation_tokens": 2854262,
-    "cache_read_tokens": 80599636,
-    "output_tokens": 399909,
-    "api_call_count": 311
+    "input_tokens": 19818,
+    "cache_creation_tokens": 2876198,
+    "cache_read_tokens": 80685897,
+    "output_tokens": 405020,
+    "api_call_count": 315
   }
 }
