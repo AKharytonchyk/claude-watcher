@@ -1,0 +1,2 @@
+there is a bug with UI shift when u have a filter selected and the amount of items is reduced e.g, 2 yellow - 2 green u get 1 yellow - 3 green 
+the spacing for the agent list looses it's padding from the left side and probably from the top need to check
