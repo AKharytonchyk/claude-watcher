@@ -1,0 +1,1 @@
+if one agent is running we should display number of in progress and number of idl in some compact way, showing just a yellow icon is confuising as it seems that all are in progress same wit hagents that needs attention
