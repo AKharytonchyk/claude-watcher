@@ -1,0 +1,17 @@
+what is our speckit status?
+
+---
+
+I cleared context but it still shows 100% for the agent[Image #1]
+
+---
+
+should we show model and context count?
+
+---
+
+We know the model we know it's limits... we kinda claude only now mb show it next to the icon of were it's running? always? like near the  terminal or vs code icon
+
+---
+
+[Image #2] doesn't look right =) flosslicer is just worming up

@@ -1,0 +1,28 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "ae81db48585b",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 5,
+  "files_touched": [
+    "Sources/ClaudeWatcher/AgentsModel.swift",
+    "Sources/ClaudeWatcher/PopoverView.swift",
+    "Sources/ClaudeWatcher/Status.swift"
+  ],
+  "sessions": [
+    {
+      "metadata": "/ae/81db48585b/0/metadata.json",
+      "transcript": "/ae/81db48585b/0/full.jsonl",
+      "compact_transcript": "/ae/81db48585b/0/transcript.jsonl",
+      "content_hash": "/ae/81db48585b/0/content_hash.txt",
+      "prompt": "/ae/81db48585b/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 97,
+    "cache_creation_tokens": 211745,
+    "cache_read_tokens": 4289318,
+    "output_tokens": 85933,
+    "api_call_count": 53
+  }
+}

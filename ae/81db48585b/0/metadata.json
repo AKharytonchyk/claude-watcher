@@ -1,0 +1,137 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "ae81db48585b",
+  "session_id": "c7d1df1a-962c-4fe0-a788-cfff0424687b",
+  "strategy": "manual-commit",
+  "created_at": "2026-07-15T22:19:22.911852Z",
+  "branch": "main",
+  "checkpoints_count": 5,
+  "save_step_count": 4,
+  "files_touched": [
+    "Sources/ClaudeWatcher/AgentsModel.swift",
+    "Sources/ClaudeWatcher/PopoverView.swift",
+    "Sources/ClaudeWatcher/Status.swift"
+  ],
+  "agent": "Claude Code",
+  "model": "",
+  "turn_id": "b72237641e03",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 97,
+    "cache_creation_tokens": 211745,
+    "cache_read_tokens": 4289318,
+    "output_tokens": 85933,
+    "api_call_count": 53
+  },
+  "session_metrics": {
+    "turn_count": 5
+  },
+  "summary": {
+    "intent": "Check the repo's spec-kit/governance status, then diagnose why the context-usage gauge in the claude-watcher menu-bar app stayed pinned near 100% after /clear, decide how to surface model/context info, and finally publish a new release.",
+    "outcome": "Found no official spec-kit tooling (hand-rolled Constitution+specs instead); root-caused the gauge bug to a wrong 200K-window assumption for Opus 4.x sessions (which are actually 1M-context), fixed it by inferring window from model, added a model label shown only when the fleet has >1 distinct model (mirroring the provider-badge rule), verified against real transcript data, built/relaunched the app, committed the changes to main, and began v0.2.0 release prep (paused before the outward-facing push/tag/gh-release steps).",
+    "learnings": {
+      "repo": [
+        "claude-watcher has no official GitHub spec-kit scaffolding (no .specify/, no /specify /plan /tasks) — it's a hand-rolled Constitution + numbered specs/ setup",
+        "CONSTITUTION.md encodes 6 principles referenced repeatedly: §2 never steal focus, §4 defer to content/be restrained, §5 verify before shipping, §6 governance shouldn't cost more than the work",
+        "spec 0001-agent-adapters.md: Phases 1-2 done (adapter abstraction, provider-badge groundwork), Phase 3 (Codex spike/decision gate) not started, owner unassigned",
+        "Provider badge shows only when the live fleet has >1 distinct provider (invisible while Claude-only) — this exact rule was reused for the new model label",
+        "/clear preserves the same sessionId/transcript file; the parser reads from the end of that same growing file, so a clear doesn't get a fresh file to key off of",
+        "The ctx% gauge is backward-looking: it reflects the last completed assistant turn's usage, so it can't reflect a /clear until the next turn actually runs and records small usage",
+        "message.model string (e.g. claude-opus-4-8) does not reliably carry a [1m] tag even for genuine 1M-context sessions, so window size can't be trusted from that alone",
+        "gh CLI was authenticated to enterprise ghe.coxautoinc.com by default; had to separately verify github.com auth since this repo's origin is public GitHub",
+        "Release artifacts (DMG/app) are gitignored and attached to GitHub releases, not committed; Casks/claude-watcher.rb tracks version+sha256; releases ship directly from main"
+      ],
+      "code": [
+        {
+          "path": "Sources/ClaudeWatcher/Status.swift",
+          "line": 147,
+          "finding": "contextWindow() inferred the context window heuristically as `observedTokens > 200_000 ? 1_000_000 : 200_000`, causing a false 100%→20% cliff for 1M-context Opus sessions; fixed to check `modelSupportsMillionTokenWindow(model)` first and default Opus 4.x to 1M"
+        },
+        {
+          "path": "Sources/ClaudeWatcher/Transcript.swift",
+          "line": 73,
+          "finding": "Source of the observed token count fed into Status.swift's window inference"
+        },
+        {
+          "path": "Sources/ClaudeWatcher/PopoverView.swift",
+          "line": 227,
+          "finding": "ctx% text/tooltip only renders when usage is >=60%, so token counts and window info are invisible for lower-usage sessions"
+        },
+        {
+          "path": "Sources/ClaudeWatcher/PopoverView.swift",
+          "line": 153,
+          "end_line": 175,
+          "finding": "Row layout order is [provider?] [name] [state] —spacer— [host icon]; model label was inserted just before the host icon and made conditional on >1 distinct model in the fleet, matching the provider-badge visibility rule"
+        }
+      ],
+      "workflow": [
+        "For read-only diagnostic bugs, pull real on-disk data (transcript files, pid-files, token counts) before proposing a fix rather than guessing from code alone",
+        "When a fix involves an unrecoverable-from-data judgment call (window size can't be known for certain), use AskUserQuestion to get an explicit decision and document the accepted tradeoff",
+        "After implementing, verify by exercising the exact function logic against real captured values (not just a clean build) before calling something fixed",
+        "Treat outward-facing/hard-to-reverse actions (publish/release) as requiring an explicit local-prep vs outward-push split, pausing for confirmation before push/tag/gh release create"
+      ]
+    },
+    "friction": [
+      "Initial 'always show model label' decision looked wrong in practice — on an all-Opus fleet it added redundant noise and truncated session names, requiring a follow-up fix to make it conditional",
+      "Model humanizer initially mishandled unknown multi-word model ids (e.g. 'weird-custom-model' collapsed to just 'Weird'), contradicting the transparency goal; had to patch to preserve all words for unrecognized formats",
+      "gh CLI's default auth pointed at the enterprise GHE instance, not the public github.com origin, requiring an extra verification step before release could proceed",
+      "The context-window guess is fundamentally unrecoverable from on-disk data (no field records true window size), so any fix is a heuristic with an accepted failure mode, not a definitive correction"
+    ],
+    "open_items": [
+      "spec 0001 Phase 3 (Codex spike + needs-you-signal decision gate) not started, owner unassigned",
+      "v0.2.0 release in progress: local prep (bump Info.plist, update CHANGELOG.md, run release.sh, update Casks/claude-watcher.rb sha256) still pending, followed by push/tag/gh release create pending user confirmation",
+      "Decision on whether to split the context-window fix and model-label feature into one or two commits was still open when the transcript ends",
+      "CWATCH_CONTEXT_WINDOW=200000 env var exists as an escape hatch for genuine 200K-plan Opus sessions, which will now under-report ctx% under the new default — not yet documented anywhere user-facing",
+      "Optional: add a short note to specs/ or CHANGELOG.md documenting the context-window inference change, as raised but not yet decided"
+    ]
+  },
+  "initial_attribution": {
+    "calculated_at": "2026-07-15T22:18:36.332356Z",
+    "agent_lines": 53,
+    "agent_removed": 5,
+    "human_added": 0,
+    "human_modified": 0,
+    "human_removed": 0,
+    "total_committed": 53,
+    "total_lines_changed": 58,
+    "agent_percentage": 100,
+    "metric_version": 2
+  },
+  "prompt_attributions": [
+    {
+      "checkpoint_number": 1,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 0,
+      "agent_lines_removed": 0
+    },
+    {
+      "checkpoint_number": 2,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 17,
+      "agent_lines_removed": 5
+    },
+    {
+      "checkpoint_number": 3,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 17,
+      "agent_lines_removed": 5
+    },
+    {
+      "checkpoint_number": 4,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 45,
+      "agent_lines_removed": 5
+    },
+    {
+      "checkpoint_number": 5,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 53,
+      "agent_lines_removed": 5
+    }
+  ]
+}
