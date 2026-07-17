@@ -1,0 +1,28 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "5ca5768c1b31",
+  "strategy": "manual-commit",
+  "branch": "release/notarize",
+  "checkpoints_count": 11,
+  "files_touched": [
+    "ClaudeWatcher.entitlements",
+    "build-app.sh",
+    "release.sh"
+  ],
+  "sessions": [
+    {
+      "metadata": "/5c/a5768c1b31/0/metadata.json",
+      "transcript": "/5c/a5768c1b31/0/full.jsonl",
+      "compact_transcript": "/5c/a5768c1b31/0/transcript.jsonl",
+      "content_hash": "/5c/a5768c1b31/0/content_hash.txt",
+      "prompt": "/5c/a5768c1b31/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 47,
+    "cache_creation_tokens": 55289,
+    "cache_read_tokens": 9111323,
+    "output_tokens": 60923,
+    "api_call_count": 26
+  }
+}
