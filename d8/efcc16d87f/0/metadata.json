@@ -1,0 +1,181 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "d8efcc16d87f",
+  "session_id": "e8c37808-6847-4ba2-862c-707d024232c5",
+  "strategy": "manual-commit",
+  "created_at": "2026-07-17T14:18:57.657467Z",
+  "branch": "docs/v0.3.0-sync",
+  "checkpoints_count": 3,
+  "files_touched": [
+    "README.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "AGENTS.md",
+    "CONTRIBUTING.md",
+    "docs/DISTRIBUTION.md"
+  ],
+  "agent": "Claude Code",
+  "model": "",
+  "turn_id": "f50b17b7954c",
+  "checkpoint_transcript_start": 1187,
+  "transcript_lines_at_start": 1187,
+  "compact_transcript_start": 264,
+  "token_usage": {
+    "input_tokens": 45,
+    "cache_creation_tokens": 46136,
+    "cache_read_tokens": 12135766,
+    "output_tokens": 33867,
+    "api_call_count": 25
+  },
+  "skill_events_version": 1,
+  "skill_events": [
+    {
+      "id": "prompt-skill-claude-code-ship-gate-2026-07-17T09:19:35.543023Z",
+      "event_type": "prompt_invocation",
+      "skill": {
+        "name": "ship-gate"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "prompt_slash_command",
+        "confidence": "explicit"
+      },
+      "turn_id": "849b3dcf5e4d",
+      "timestamp": "2026-07-17T09:19:35.543023Z",
+      "native": {
+        "command": "/ship-gate"
+      },
+      "collapse": {
+        "target": "user_message",
+        "label": "/ship-gate",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "claude-skill-toolu_016qKZi6SdB5rqZKfQkhmCHU",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "frontend-design:frontend-design"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "f50b17b7954c",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 38,
+        "end": 39,
+        "entry_ids": [
+          "143fe925-3dd4-4115-b0d3-b52742aa8179"
+        ],
+        "tool_use_id": "toolu_016qKZi6SdB5rqZKfQkhmCHU"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_016qKZi6SdB5rqZKfQkhmCHU"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: frontend-design:frontend-design",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "claude-skill-toolu_01PJyq5gRVK3fXBvALKRfViS",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "update-config"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "f50b17b7954c",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 635,
+        "end": 636,
+        "entry_ids": [
+          "9833cd82-3e73-4554-bd7a-d48cd9231519"
+        ],
+        "tool_use_id": "toolu_01PJyq5gRVK3fXBvALKRfViS"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01PJyq5gRVK3fXBvALKRfViS"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: update-config",
+        "default_collapsed": true
+      }
+    }
+  ],
+  "session_metrics": {
+    "turn_count": 30
+  },
+  "summary": {
+    "intent": "Finish shipping the v0.3.0 notarized release of claude-watcher (merge PR, create GitHub release, publish the Homebrew tap), confirm the peer security-scan findings were actually resolved, and sync all documentation with the new notarized/signed distribution state.",
+    "outcome": "v0.3.0 was merged, released with a notarized+stapled DMG, and the Homebrew tap (AKharytonchyk/homebrew-claude-watcher) was updated to serve it with no quarantine bypass; all three security-audit findings were verified fixed in shipped code; and a docs-sync PR was opened updating README, CHANGELOG, SECURITY.md, AGENTS.md, CONTRIBUTING.md, and a full rewrite of docs/DISTRIBUTION.md.",
+    "learnings": {
+      "repo": [
+        "The Homebrew tap (AKharytonchyk/homebrew-claude-watcher) is a separate repo from the source repo's Casks/claude-watcher.rb and must be manually synced after each release — it was found two releases behind (v0.1.0, stale sha, still stripping quarantine).",
+        "Local dev builds via ./build-app.sh with no env still ad-hoc sign by design; only the distributed release DMG is notarized — this distinction matters when reasoning about 'is it signed' questions.",
+        "The app cannot ship on the Mac App Store as architected: App Sandbox forbids spawning subprocesses (ps, osascript, gh, kill), forbids unrestricted reads of ~/.claude/... outside the container, and AppleScript automation of iTerm needs temporary-exception entitlements Apple rarely grants.",
+        "A second running instance of the app self-exits, which affects the 'run for logs' debugging workflow — now documented in AGENTS.md and CONTRIBUTING.md.",
+        "The com.apple.security.automation.apple-events entitlement added for Hardened Runtime doesn't grant new capability — it just declares the pre-existing iTerm jump-to-terminal automation."
+      ],
+      "code": [
+        {
+          "path": "TerminalFocus.swift",
+          "line": 16,
+          "finding": "tty value must match /dev/ + alphanumeric or is rejected before being interpolated into the osascript call — closes an AppleScript-injection vector flagged by security audit."
+        },
+        {
+          "path": "Transcript.swift",
+          "line": 37,
+          "finding": "sessionId must match [A-Za-z0-9-] or the lookup returns nil, preventing path traversal (../, /) into ~/.claude/projects — closes a path-traversal vector flagged by security audit."
+        }
+      ],
+      "workflow": [
+        "Before pushing changes to a public distribution channel (the Homebrew tap), explicitly asked the user for confirmation via AskUserQuestion rather than assuming approval, since real users install from it.",
+        "When asked to confirm security fixes, re-verified against actual merged code and both cask files rather than just asserting from memory.",
+        "Created a dedicated branch for doc-sync work before making the six file edits, then committed and opened a PR rather than pushing directly to main."
+      ]
+    },
+    "friction": [
+      "The Homebrew tap repo had drifted two releases behind main with a stale sha256 and the old xattr quarantine-strip hack still present, requiring a manual sync step outside the main repo's release flow.",
+      "Multiple docs (README, CHANGELOG, SECURITY.md, AGENTS.md, CONTRIBUTING.md, docs/DISTRIBUTION.md) had gone stale after the notarization work landed; docs/DISTRIBUTION.md was the worst offender, actively telling readers the DMG was unsigned/unnotarized and instructing them to strip quarantine — the opposite of the shipped reality.",
+      "CHANGELOG.md had no entry at all for the 0.3.0 release."
+    ],
+    "open_items": [
+      "Docs-sync PR (README, CHANGELOG, SECURITY.md, AGENTS.md, CONTRIBUTING.md, docs/DISTRIBUTION.md) was opened but not yet merged.",
+      "Optional follow-up offered but not yet acted on: note in SECURITY.md/CHANGELOG that v0.3.0 specifically addressed a peer security review.",
+      "Broader distribution/reach suggestions (Show HN, Product Hunt, r/macapps, AlternativeTo/macmenubar.com listings) were floated as next steps but not pursued."
+    ]
+  },
+  "initial_attribution": {
+    "calculated_at": "2026-07-17T14:18:29.666153Z",
+    "agent_lines": 94,
+    "agent_removed": 46,
+    "human_added": 0,
+    "human_modified": 0,
+    "human_removed": 0,
+    "total_committed": 94,
+    "total_lines_changed": 140,
+    "agent_percentage": 100,
+    "metric_version": 2
+  },
+  "prompt_attributions": [
+    {
+      "checkpoint_number": 1,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 0,
+      "agent_lines_removed": 0
+    }
+  ]
+}

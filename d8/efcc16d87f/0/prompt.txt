@@ -1,0 +1,9 @@
+merge it with bypass
+
+---
+
+ok we remove all hacks that where higlighted by tha security scan?
+
+---
+
+review readme, security and any other places
