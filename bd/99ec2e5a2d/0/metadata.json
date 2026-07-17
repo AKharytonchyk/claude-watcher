@@ -1,0 +1,250 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "bd99ec2e5a2d",
+  "session_id": "e8c37808-6847-4ba2-862c-707d024232c5",
+  "strategy": "manual-commit",
+  "created_at": "2026-07-17T09:58:20.564866Z",
+  "branch": "harden/security-review",
+  "checkpoints_count": 7,
+  "save_step_count": 7,
+  "files_touched": [
+    "README.md",
+    "Sources/ClaudeWatcher/TerminalFocus.swift",
+    "Sources/ClaudeWatcher/Transcript.swift",
+    "Sources/ClaudeWatcher/main.swift"
+  ],
+  "agent": "Claude Code",
+  "model": "",
+  "turn_id": "5b13977d8b47",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 2186,
+    "cache_creation_tokens": 762593,
+    "cache_read_tokens": 17546995,
+    "output_tokens": 185438,
+    "api_call_count": 135
+  },
+  "skill_events_version": 1,
+  "skill_events": [
+    {
+      "id": "prompt-skill-claude-code-ship-gate-2026-07-17T09:19:35.543023Z",
+      "event_type": "prompt_invocation",
+      "skill": {
+        "name": "ship-gate"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "prompt_slash_command",
+        "confidence": "explicit"
+      },
+      "turn_id": "849b3dcf5e4d",
+      "timestamp": "2026-07-17T09:19:35.543023Z",
+      "native": {
+        "command": "/ship-gate"
+      },
+      "collapse": {
+        "target": "user_message",
+        "label": "/ship-gate",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "claude-skill-toolu_016qKZi6SdB5rqZKfQkhmCHU",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "frontend-design:frontend-design"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "5b13977d8b47",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 38,
+        "end": 39,
+        "entry_ids": [
+          "143fe925-3dd4-4115-b0d3-b52742aa8179"
+        ],
+        "tool_use_id": "toolu_016qKZi6SdB5rqZKfQkhmCHU"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_016qKZi6SdB5rqZKfQkhmCHU"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: frontend-design:frontend-design",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "claude-skill-toolu_01PJyq5gRVK3fXBvALKRfViS",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "update-config"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "5b13977d8b47",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 635,
+        "end": 636,
+        "entry_ids": [
+          "9833cd82-3e73-4554-bd7a-d48cd9231519"
+        ],
+        "tool_use_id": "toolu_01PJyq5gRVK3fXBvALKRfViS"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01PJyq5gRVK3fXBvALKRfViS"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: update-config",
+        "default_collapsed": true
+      }
+    }
+  ],
+  "session_metrics": {
+    "turn_count": 7
+  },
+  "summary": {
+    "intent": "Prepare marketing content (LinkedIn post + eye-catcher image) for the claude-watcher macOS repo, which expanded into Reddit posts/images, distribution strategy, README image polish, acting on a peer security review, and building an automated adversarial 'ship-gate' review system.",
+    "outcome": "Produced a LinkedIn post + 2400x2400 eye-catcher image, five Reddit posts + two authentic-style screenshots, a redesigned annotated README hero image, three Swift security hardening fixes plus a newly-discovered single-instance bug fix (all verified via a custom 3-persona adversarial Stop-hook gate that unanimously passed), and committed/pushed the four changed files to a branch pending PR — with notarization work queued once the user's Apple Developer cert clears.",
+    "learnings": {
+      "repo": [
+        "claude-watcher is a single-binary Swift/SwiftUI macOS menu-bar app (built via ./build-app.sh with swiftc, no SwiftPM/Xcode, no daemon) that reads Claude Code's own status files under ~/.claude — local-first, read-only, no telemetry, per PRIVACY.md.",
+        ".claude/ in this repo is fully gitignored, so hooks/skills/settings added there stay local and never get committed.",
+        "AGENTS.md establishes conventions: keep the working tree clean of stray render/test files, and drive the actual app (e.g. via CWATCH_AUTOOPEN) rather than just reading code when verifying behavior.",
+        "Current distribution is ad-hoc signed (codesign --sign -); the Homebrew cask's postflight runs `xattr -dr com.apple.quarantine` to strip Gatekeeper quarantine, which a peer security review flagged as exactly the pattern corporate EDR/MDM tooling distrusts.",
+        "Real ttys on this machine are always `/dev/ttysNNN` (ttys000–003), pure alphanumeric; real session ids under ~/.claude are UUIDs (lowercase hex + hyphens) — both facts used to design non-regressing input allowlists.",
+        "main.swift is the NSApplication entry point (not AppDelegate), making it the correct place to add a pre-launch single-instance guard before any status item is created."
+      ],
+      "code": [
+        {
+          "path": "Sources/ClaudeWatcher/TerminalFocus.swift",
+          "line": 12,
+          "finding": "tty value was interpolated directly into an AppleScript string; hardened to require the device name be pure alphanumeric before use, closing an AppleScript-injection vector."
+        },
+        {
+          "path": "Sources/ClaudeWatcher/Transcript.swift",
+          "line": 32,
+          "finding": "sessionId was interpolated into a filesystem path unescaped; added an allowlist ([A-Za-z0-9-]) guard before building transcriptURL to prevent path traversal (e.g. '../../etc/passwd')."
+        },
+        {
+          "path": "Sources/ClaudeWatcher/main.swift",
+          "line": 5,
+          "end_line": 10,
+          "finding": "Added a single-instance guard using NSRunningApplication.runningApplications(withBundleIdentifier:) filtered by processIdentifier != myPID, exit(0) if another instance is already running; discovered as a real bug during a manual smoke test that accidentally launched a second app instance."
+        }
+      ],
+      "workflow": [
+        "Playwright's browser tool blocks file:// URLs — serve scratch HTML via a local `python -m http.server` (or similar) before navigating/screenshotting.",
+        "A headless-Chromium screenshot artifact ('mirror-ghost' duplicate text) was traced via bisection (minimal repro files) to CSS `zoom:2` used for 2x export — not backdrop-filter or overflow:hidden as initially suspected; fix was rendering at 1x (1500px) instead of using the zoom-based 2x export trick.",
+        "Reddit audiences distrust polished marketing graphics; authentic-looking real screenshots (not annotated diagrams) perform better there, while LinkedIn/Product Hunt/X reward the designed eye-catcher.",
+        "Reddit per-sub karma gates (e.g. r/macapps requiring 10 comment karma specifically within that sub) can look like a 'new account' block even for established accounts — check the exact automod wording before diagnosing.",
+        "Reddit's sitewide spam filter can silently queue posts from established accounts if the same external link is posted to multiple subs in a short window; resolving it requires a polite modmail to the specific sub's mods, not fighting the filter.",
+        "Built a reusable 'ship-gate' pattern: a Stop hook blocks completion until an unbiased content hash of source files matches a recorded pass marker; passing requires 3 parallel adversarial subagent personas (Breaker/correctness, Auditor/security, Skeptic/functional-regression), each building and running the app in an isolated copy, that must produce a concrete repro to fail the gate — advisory/style nits can't block.",
+        "When appending to an existing Stop hooks array in .claude/settings.json, merge into the array rather than replacing it, matching the update-config skill's dedup/merge guidance."
+      ]
+    },
+    "friction": [
+      "Multiple rounds of trial and error debugging a headless-Chromium screenshot ghosting artifact (tried removing backdrop-filter, then overflow:hidden, before isolating zoom:2 as the actual cause via a minimal test file).",
+      "Incorrectly diagnosed a Reddit r/macapps rejection as a new-account issue; had to be corrected by the user (account was established) and re-diagnose as a per-sub karma requirement.",
+      "Two of five Reddit posts (r/macapps, r/SideProject) were blocked/removed by karma gate and sitewide spam filter respectively, despite genuine content.",
+      "Momentary confusion when assets/explainer.png stopped showing as a modified file in git status — required investigation to confirm the user had already committed it, rather than something going wrong.",
+      "A routine smoke-test launch of the rebuilt app accidentally started a second running instance, incidentally surfacing a real (previously unnoticed) missing single-instance guard bug."
+    ],
+    "open_items": [
+      "Waiting on Apple Developer Program cert approval/creation (Developer ID Application cert + notarytool credentials) — steps are Apple/user-side and blocked until the user completes them.",
+      "build-app.sh and release.sh still need updates to real-sign with Developer ID + Hardened Runtime + notarization once the cert lands.",
+      "Homebrew cask's xattr quarantine-strip and the README's 'build from source on managed Macs' caveat should be removed once a notarized build is verified via spctl.",
+      "v0.3.0 release is deliberately held until notarized signing is wired in — no new tag cut yet (latest is v0.2.0).",
+      "AGENTS.md not yet updated with a note that the single-instance guard means a running raw binary now self-exits if the packaged app is already open (offered, not done).",
+      "Show HN title + first comment never drafted despite being repeatedly offered as the highest-leverage next distribution channel.",
+      "Reddit posts for r/macapps and r/SideProject remain blocked; need r/macapps-specific comment karma buildup and/or a modmail approval request to r/SideProject mods before reposting.",
+      "The four hardening/bugfix files were committed and pushed to a branch, but PR creation was not confirmed completed in the transcript.",
+      "Suggested adding a line to SECURITY.md documenting the peer review + ship-gate validation as a trust signal for launch copy — not yet implemented."
+    ]
+  },
+  "initial_attribution": {
+    "calculated_at": "2026-07-17T09:57:28.087258Z",
+    "agent_lines": 27,
+    "agent_removed": 2,
+    "human_added": 0,
+    "human_modified": 0,
+    "human_removed": 0,
+    "total_committed": 27,
+    "total_lines_changed": 29,
+    "agent_percentage": 100,
+    "metric_version": 2
+  },
+  "prompt_attributions": [
+    {
+      "checkpoint_number": 1,
+      "user_lines_added": 2,
+      "user_lines_removed": 0,
+      "agent_lines_added": 0,
+      "agent_lines_removed": 0,
+      "user_added_per_file": {
+        ".playwright-mcp/console-2026-07-17T06-18-14-480Z.log": 1,
+        ".playwright-mcp/console-2026-07-17T07-41-53-750Z.log": 1
+      }
+    },
+    {
+      "checkpoint_number": 2,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 27,
+      "agent_lines_removed": 2
+    },
+    {
+      "checkpoint_number": 3,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 27,
+      "agent_lines_removed": 2
+    },
+    {
+      "checkpoint_number": 4,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 27,
+      "agent_lines_removed": 2
+    },
+    {
+      "checkpoint_number": 5,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 27,
+      "agent_lines_removed": 2
+    },
+    {
+      "checkpoint_number": 6,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 27,
+      "agent_lines_removed": 2
+    },
+    {
+      "checkpoint_number": 7,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 27,
+      "agent_lines_removed": 2
+    },
+    {
+      "checkpoint_number": 8,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 27,
+      "agent_lines_removed": 2
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "bd99ec2e5a2d",
+  "strategy": "manual-commit",
+  "branch": "harden/security-review",
+  "checkpoints_count": 7,
+  "files_touched": [
+    "README.md",
+    "Sources/ClaudeWatcher/TerminalFocus.swift",
+    "Sources/ClaudeWatcher/Transcript.swift",
+    "Sources/ClaudeWatcher/main.swift"
+  ],
+  "sessions": [
+    {
+      "metadata": "/bd/99ec2e5a2d/0/metadata.json",
+      "transcript": "/bd/99ec2e5a2d/0/full.jsonl",
+      "compact_transcript": "/bd/99ec2e5a2d/0/transcript.jsonl",
+      "content_hash": "/bd/99ec2e5a2d/0/content_hash.txt",
+      "prompt": "/bd/99ec2e5a2d/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 2186,
+    "cache_creation_tokens": 762593,
+    "cache_read_tokens": 17546995,
+    "output_tokens": 185438,
+    "api_call_count": 135
+  }
+}
