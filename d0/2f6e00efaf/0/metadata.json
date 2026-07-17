@@ -1,0 +1,160 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "d02f6e00efaf",
+  "session_id": "e8c37808-6847-4ba2-862c-707d024232c5",
+  "strategy": "manual-commit",
+  "created_at": "2026-07-17T13:59:35.257027Z",
+  "branch": "release/v0.3.0",
+  "checkpoints_count": 3,
+  "files_touched": [
+    "Casks/claude-watcher.rb"
+  ],
+  "agent": "Claude Code",
+  "model": "",
+  "turn_id": "80ed01671da9",
+  "checkpoint_transcript_start": 1113,
+  "transcript_lines_at_start": 1113,
+  "compact_transcript_start": 250,
+  "token_usage": {
+    "input_tokens": 15,
+    "cache_creation_tokens": 17401,
+    "cache_read_tokens": 3545526,
+    "output_tokens": 15370,
+    "api_call_count": 8
+  },
+  "skill_events_version": 1,
+  "skill_events": [
+    {
+      "id": "prompt-skill-claude-code-ship-gate-2026-07-17T09:19:35.543023Z",
+      "event_type": "prompt_invocation",
+      "skill": {
+        "name": "ship-gate"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "prompt_slash_command",
+        "confidence": "explicit"
+      },
+      "turn_id": "849b3dcf5e4d",
+      "timestamp": "2026-07-17T09:19:35.543023Z",
+      "native": {
+        "command": "/ship-gate"
+      },
+      "collapse": {
+        "target": "user_message",
+        "label": "/ship-gate",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "claude-skill-toolu_016qKZi6SdB5rqZKfQkhmCHU",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "frontend-design:frontend-design"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "80ed01671da9",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 38,
+        "end": 39,
+        "entry_ids": [
+          "143fe925-3dd4-4115-b0d3-b52742aa8179"
+        ],
+        "tool_use_id": "toolu_016qKZi6SdB5rqZKfQkhmCHU"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_016qKZi6SdB5rqZKfQkhmCHU"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: frontend-design:frontend-design",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "claude-skill-toolu_01PJyq5gRVK3fXBvALKRfViS",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "update-config"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "80ed01671da9",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 635,
+        "end": 636,
+        "entry_ids": [
+          "9833cd82-3e73-4554-bd7a-d48cd9231519"
+        ],
+        "tool_use_id": "toolu_01PJyq5gRVK3fXBvALKRfViS"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01PJyq5gRVK3fXBvALKRfViS"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: update-config",
+        "default_collapsed": true
+      }
+    }
+  ],
+  "session_metrics": {
+    "turn_count": 27
+  },
+  "summary": {
+    "intent": "Ship the first notarized release (v0.3.0) of the ClaudeWatcher macOS app by merging the notarization pipeline and version-bump PRs, building a signed/notarized DMG, and publishing it via GitHub release and Homebrew cask.",
+    "outcome": "PR #2 (notarization pipeline) was merged into main and pulled into the release/v0.3.0 branch; release.sh produced a notarized, stapled v0.3.0 DMG (sha256 c3b03e1b6b93db6fe4a9d1dd3e44dbd03c3b875994e1d4e9aab2143fc60e6aeb) that passed spctl verification; the real sha was committed into Casks/claude-watcher.rb and PR #3 was merged into main, with release notes drafted but the GitHub release and Homebrew tap update still pending.",
+    "learnings": {
+      "repo": [
+        "release.sh performs the full pipeline: signs the app, notarizes it (~2 min Apple wait), staples, builds+signs the DMG, notarizes the DMG (~2 min), staples, then spctl-verifies both app and DMG, printing the final sha256.",
+        "Casks/claude-watcher.rb in the main repo is only the source of truth for the cask — actual `brew install --cask` serving requires manually copying the finalized cask into the separate AKharytonchyk/homebrew-claude-watcher tap repo.",
+        "Jump-to-terminal (automation-prompt based iTerm session jump) is a Hardened-Runtime entitlement-sensitive feature that must be manually click-tested on the actual notarized .app before release, since it can't be verified by automated build/test steps."
+      ],
+      "code": [],
+      "workflow": [
+        "Long-running signing/notarization was kicked off via background Bash and picked up later via a task-notification, avoiding blocking the session for the ~4-6 min release.sh run.",
+        "Sequenced release checklist (test risky behavior first, then merge → rebase → build → fill sha → tag release → merge cask PR → update external tap) let the assistant safely drive most git/build steps while gating on one manual click-test the user had to perform themselves."
+      ]
+    },
+    "friction": [
+      "Jump-to-terminal behavior could only be validated by a real manual click from the user, blocking the assistant from progressing steps 1-6 until confirmed.",
+      "The Homebrew tap update (step 7) lives in a separate repo (AKharytonchyk/homebrew-claude-watcher) that the assistant cannot touch directly, forcing a manual handoff to the user even after everything else is automated."
+    ],
+    "open_items": [
+      "Create the GitHub release v0.3.0 and attach the notarized DMG (release notes were drafted in a scratchpad but creation wasn't confirmed in transcript).",
+      "Copy/update the finalized cask (with correct sha256) into the AKharytonchyk/homebrew-claude-watcher tap repo so `brew install --cask` actually serves v0.3.0."
+    ]
+  },
+  "initial_attribution": {
+    "calculated_at": "2026-07-17T13:59:13.179021Z",
+    "agent_lines": 1,
+    "agent_removed": 3,
+    "human_added": 0,
+    "human_modified": 0,
+    "human_removed": 0,
+    "total_committed": 1,
+    "total_lines_changed": 4,
+    "agent_percentage": 100,
+    "metric_version": 2
+  },
+  "prompt_attributions": [
+    {
+      "checkpoint_number": 1,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 0,
+      "agent_lines_removed": 0
+    }
+  ]
+}

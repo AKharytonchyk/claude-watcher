@@ -1,0 +1,15 @@
+so what to do now, re-release?
+
+---
+
+1. done, do 2nd
+
+---
+
+<task-notification>
+<task-id>bh79m9e1r</task-id>
+<tool-use-id>toolu_016XLSvgWcgMdo4BvErVaFvW</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-Artsiom-Kharytonchyk-Git-GitHub-claude-watcher/baf73062-6978-45e7-b9c4-24e3813c80ce/tasks/bh79m9e1r.output</output-file>
+<status>completed</status>
+<summary>Background command "Build + notarize + staple the v0.3.0 DMG" completed (exit code 0)</summary>
+</task-notification>
