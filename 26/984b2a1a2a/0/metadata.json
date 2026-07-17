@@ -1,0 +1,136 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "26984b2a1a2a",
+  "session_id": "e8c37808-6847-4ba2-862c-707d024232c5",
+  "strategy": "manual-commit",
+  "created_at": "2026-07-17T13:34:07.702309Z",
+  "branch": "release/notarize",
+  "checkpoints_count": 4,
+  "files_touched": [
+    "release.sh"
+  ],
+  "agent": "Claude Code",
+  "model": "",
+  "turn_id": "5d81cfb2ac32",
+  "checkpoint_transcript_start": 981,
+  "transcript_lines_at_start": 981,
+  "compact_transcript_start": 224,
+  "token_usage": {
+    "input_tokens": 11,
+    "cache_creation_tokens": 400921,
+    "cache_read_tokens": 1983024,
+    "output_tokens": 15582,
+    "api_call_count": 6
+  },
+  "skill_events_version": 1,
+  "skill_events": [
+    {
+      "id": "prompt-skill-claude-code-ship-gate-2026-07-17T09:19:35.543023Z",
+      "event_type": "prompt_invocation",
+      "skill": {
+        "name": "ship-gate"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "prompt_slash_command",
+        "confidence": "explicit"
+      },
+      "turn_id": "849b3dcf5e4d",
+      "timestamp": "2026-07-17T09:19:35.543023Z",
+      "native": {
+        "command": "/ship-gate"
+      },
+      "collapse": {
+        "target": "user_message",
+        "label": "/ship-gate",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "claude-skill-toolu_016qKZi6SdB5rqZKfQkhmCHU",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "frontend-design:frontend-design"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "5d81cfb2ac32",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 38,
+        "end": 39,
+        "entry_ids": [
+          "143fe925-3dd4-4115-b0d3-b52742aa8179"
+        ],
+        "tool_use_id": "toolu_016qKZi6SdB5rqZKfQkhmCHU"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_016qKZi6SdB5rqZKfQkhmCHU"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: frontend-design:frontend-design",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "claude-skill-toolu_01PJyq5gRVK3fXBvALKRfViS",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "update-config"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "5d81cfb2ac32",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 635,
+        "end": 636,
+        "entry_ids": [
+          "9833cd82-3e73-4554-bd7a-d48cd9231519"
+        ],
+        "tool_use_id": "toolu_01PJyq5gRVK3fXBvALKRfViS"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01PJyq5gRVK3fXBvALKRfViS"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: update-config",
+        "default_collapsed": true
+      }
+    }
+  ],
+  "session_metrics": {
+    "turn_count": 22
+  },
+  "initial_attribution": {
+    "calculated_at": "2026-07-17T13:33:52.293045Z",
+    "agent_lines": 5,
+    "agent_removed": 2,
+    "human_added": 0,
+    "human_modified": 0,
+    "human_removed": 0,
+    "total_committed": 5,
+    "total_lines_changed": 7,
+    "agent_percentage": 100,
+    "metric_version": 2
+  },
+  "prompt_attributions": [
+    {
+      "checkpoint_number": 1,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 0,
+      "agent_lines_removed": 0
+    }
+  ]
+}

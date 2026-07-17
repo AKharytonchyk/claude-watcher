@@ -1,0 +1,33 @@
+while waiting, i needed  a cet and api key downloaded?
+
+---
+
+why it's not trusted?
+
+---
+
+path: /var/folders/7n/hz59dq8d143_ql9l__tzh1wr0000gn/T/tmp.5dhWg9SBhD/ClaudeWatcher.zip
+Waiting for processing to complete.
+Current status: In Progress.......................................................................
+
+this is all we get and we just w8?
+
+---
+
+Successfully uploaded file
+  id: ad0e7d01-684d-4a42-816d-5ced2e9d32a1
+  path: /Users/Artsiom_Kharytonchyk/Git/GitHub/claude-watcher/ClaudeWatcher-0.2.0.dmg
+Waiting for processing to complete.
+Current status: Accepted........
+Processing complete
+  id: ad0e7d01-684d-4a42-816d-5ced2e9d32a1
+  status: Accepted
+Processing: /Users/Artsiom_Kharytonchyk/Git/GitHub/claude-watcher/ClaudeWatcher-0.2.0.dmg
+Processing: /Users/Artsiom_Kharytonchyk/Git/GitHub/claude-watcher/ClaudeWatcher-0.2.0.dmg
+The staple and validate action worked!
+▸ verifying …
+ClaudeWatcher.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: Artsiom Kharytonchyk (MFLLWFM8DZ)
+ClaudeWatcher-0.2.0.dmg: rejected
+source=no usable signature
