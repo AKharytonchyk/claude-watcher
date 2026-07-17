@@ -1,0 +1,28 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "ff7b7b708bbd",
+  "strategy": "manual-commit",
+  "branch": "release/v0.3.0",
+  "checkpoints_count": 2,
+  "files_touched": [
+    "Casks/claude-watcher.rb",
+    "Info.plist",
+    "README.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/ff/7b7b708bbd/0/metadata.json",
+      "transcript": "/ff/7b7b708bbd/0/full.jsonl",
+      "compact_transcript": "/ff/7b7b708bbd/0/transcript.jsonl",
+      "content_hash": "/ff/7b7b708bbd/0/content_hash.txt",
+      "prompt": "/ff/7b7b708bbd/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 18,
+    "cache_creation_tokens": 20298,
+    "cache_read_tokens": 4219111,
+    "output_tokens": 19559,
+    "api_call_count": 10
+  }
+}

@@ -1,0 +1,11 @@
+<task-notification>
+<task-id>bu4ln1xdc</task-id>
+<tool-use-id>REDACTED</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-Artsiom-Kharytonchyk-Git-GitHub-claude-watcher/baf73062-6978-45e7-b9c4-24e3813c80ce/tasks/bu4ln1xdc.output</output-file>
+<status>completed</status>
+<summary>Background command "Sign, re-notarize, staple, verify the DMG" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+yes go on with the steps
