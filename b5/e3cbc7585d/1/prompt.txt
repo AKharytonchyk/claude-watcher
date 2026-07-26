@@ -1,0 +1,14 @@
+re review the app, just in case
+
+---
+
+go on address all
+
+---
+
+can you also check https://github.com/ingo-eichhorst/Irrlicht as if the addressed any of the alike errors
+
+---
+
+Go with both. 
+Also it looks like we have a bug as the tooltips opens on it's own, doees not close until clicked and then reopens or it was u working on ti?
