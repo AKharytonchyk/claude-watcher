@@ -1,0 +1,140 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "c09346c9aefb",
+  "session_id": "d29d6a6f-630c-441f-a372-bb772be360ab",
+  "strategy": "manual-commit",
+  "created_at": "2026-07-26T07:24:11.172465Z",
+  "branch": "fix/perf-and-robustness",
+  "checkpoints_count": 1,
+  "save_step_count": 1,
+  "files_touched": [
+    "Sources/ClaudeWatcher/AgentRegistry.swift",
+    "Sources/ClaudeWatcher/AppDelegate.swift",
+    "Sources/ClaudeWatcher/HostDetector.swift",
+    "Sources/ClaudeWatcher/Session.swift",
+    "Sources/ClaudeWatcher/Transcript.swift"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-opus-5[1m]",
+  "turn_id": "3387b22a3e0d",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 13,
+    "cache_creation_tokens": 26852,
+    "cache_read_tokens": 188843,
+    "output_tokens": 12097,
+    "api_call_count": 7
+  },
+  "skill_events_version": 1,
+  "skill_events": [
+    {
+      "id": "claude-skill-toolu_0161RgmSTH7YJ8FLqtYWvhBS",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "ship-gate"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "3387b22a3e0d",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 46,
+        "end": 47,
+        "entry_ids": [
+          "a0ea0870-ab17-440b-97ed-09bfbd7fad70"
+        ],
+        "tool_use_id": "toolu_0161RgmSTH7YJ8FLqtYWvhBS"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_0161RgmSTH7YJ8FLqtYWvhBS"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: ship-gate",
+        "default_collapsed": true
+      }
+    }
+  ],
+  "session_metrics": {
+    "turn_count": 1
+  },
+  "summary": {
+    "intent": "User asked whether the current branch (fix/perf-and-robustness) and main had any uncommitted work, then a stop-hook policy required routing the uncommitted product-code changes through the ship-gate adversarial review before finishing.",
+    "outcome": "Confirmed the branch is identical to main (no commits of its own) and identified five uncommitted, unstaged changes (+116/-28) across AgentRegistry.swift, AppDelegate.swift, HostDetector.swift, Session.swift, and Transcript.swift; verified the build succeeds and removed members have no dangling references; ship-gate skill was launched with three parallel review agents (Breaker, Auditor, Skeptic) but their results were not yet captured in this transcript.",
+    "learnings": {
+      "repo": [
+        "ClaudeWatcher is a Swift macOS app built via ./build-app.sh; product source lives under Sources/ClaudeWatcher/",
+        "FSEvents watching silently no-ops on paths that don't exist yet, requiring explicit filtering/re-arming logic (AgentRegistry.allWatchPaths, AppDelegate.syncWatcher)",
+        "pid_t values can be recycled by the OS; code must guard with pid_t(exactly:) and cross-check sysctl process-start-time to avoid focusing/matching the wrong process (Session.isAlive)",
+        "Transcript files can grow to ~70MB; reading the whole file cost ~1.1s per refresh, so Transcript.swift was changed to tail-read only the last 1 MiB and cache by mtime+size",
+        "A free function ClaudeWatcher_gitBranch(at:) exists separately from the deleted Session.gitBranch computed property and is still used by AgentsModel.swift:45"
+      ],
+      "code": [
+        {
+          "path": "Sources/ClaudeWatcher/Session.swift",
+          "finding": "isAlive hardened with pid_t(exactly:) guard and sysctl process-start-time check to reject recycled pids; unused isBusy and gitBranch computed property deleted"
+        },
+        {
+          "path": "Sources/ClaudeWatcher/Transcript.swift",
+          "finding": "Reads only last 1 MiB of transcript instead of full file; cache keyed on mtime+size; full read happens at most once per session; deleted unused title/aiTitle"
+        },
+        {
+          "path": "Sources/ClaudeWatcher/AgentsModel.swift",
+          "line": 45,
+          "finding": "Still calls free function ClaudeWatcher_gitBranch(at:), confirming it's safe to delete Session.gitBranch separately"
+        }
+      ],
+      "workflow": [
+        "A Stop hook enforces a ship-gate policy: any uncommitted product-source diff must pass an adversarial review gate (three parallel personas: Breaker/correctness, Auditor/security, Skeptic/functionality) before the assistant can finish, unless the user creates .claude/.ship-gate-skip",
+        "Before committing multi-file changes, verify build success and grep for references to any deleted symbols to catch dangling usages"
+      ]
+    },
+    "friction": [
+      "Assistant initially offered to run ship-gate as optional, but a Stop hook intervened to force it, adding an extra required step before the task could be considered done",
+      "Transcript ends mid-flight: the three ship-gate review agents were launched but their findings/PASS-or-FAIL result is not yet available"
+    ],
+    "open_items": [
+      "Await results from the three ship-gate agents (Breaker, Auditor, Skeptic) and drive the gate to a PASS before committing",
+      "Decide whether to commit the five changes as one commit or five focused commits once ship-gate passes",
+      "Leftover branches docs/v0.3.0-sync (safe to delete, already merged) and entire/* tool checkpoint branches were flagged but not acted upon"
+    ]
+  },
+  "initial_attribution": {
+    "calculated_at": "2026-07-26T07:23:54.235109Z",
+    "agent_lines": 0,
+    "agent_removed": 0,
+    "human_added": 0,
+    "human_modified": 0,
+    "human_removed": 28,
+    "total_committed": 0,
+    "total_lines_changed": 28,
+    "agent_percentage": 0,
+    "metric_version": 2
+  },
+  "prompt_attributions": [
+    {
+      "checkpoint_number": 1,
+      "user_lines_added": 116,
+      "user_lines_removed": 28,
+      "agent_lines_added": 0,
+      "agent_lines_removed": 0,
+      "user_added_per_file": {
+        "Sources/ClaudeWatcher/AgentRegistry.swift": 4,
+        "Sources/ClaudeWatcher/AppDelegate.swift": 16,
+        "Sources/ClaudeWatcher/HostDetector.swift": 4,
+        "Sources/ClaudeWatcher/Session.swift": 23,
+        "Sources/ClaudeWatcher/Transcript.swift": 69
+      },
+      "user_removed_per_file": {
+        "Sources/ClaudeWatcher/AgentRegistry.swift": 2,
+        "Sources/ClaudeWatcher/AppDelegate.swift": 1,
+        "Sources/ClaudeWatcher/Session.swift": 7,
+        "Sources/ClaudeWatcher/Transcript.swift": 18
+      }
+    }
+  ]
+}
