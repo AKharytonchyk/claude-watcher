@@ -3,7 +3,7 @@
   "checkpoint_id": "c09346c9aefb",
   "strategy": "manual-commit",
   "branch": "fix/perf-and-robustness",
-  "checkpoints_count": 1,
+  "checkpoints_count": 5,
   "files_touched": [
     "Sources/ClaudeWatcher/AgentRegistry.swift",
     "Sources/ClaudeWatcher/AppDelegate.swift",
@@ -18,13 +18,20 @@
       "compact_transcript": "/c0/9346c9aefb/0/transcript.jsonl",
       "content_hash": "/c0/9346c9aefb/0/content_hash.txt",
       "prompt": "/c0/9346c9aefb/0/prompt.txt"
+    },
+    {
+      "metadata": "/c0/9346c9aefb/1/metadata.json",
+      "transcript": "/c0/9346c9aefb/1/full.jsonl",
+      "compact_transcript": "/c0/9346c9aefb/1/transcript.jsonl",
+      "content_hash": "/c0/9346c9aefb/1/content_hash.txt",
+      "prompt": "/c0/9346c9aefb/1/prompt.txt"
     }
   ],
   "token_usage": {
-    "input_tokens": 13,
-    "cache_creation_tokens": 26852,
-    "cache_read_tokens": 188843,
-    "output_tokens": 12097,
-    "api_call_count": 7
+    "input_tokens": 2481,
+    "cache_creation_tokens": 2197377,
+    "cache_read_tokens": 77814614,
+    "output_tokens": 472179,
+    "api_call_count": 297
   }
 }

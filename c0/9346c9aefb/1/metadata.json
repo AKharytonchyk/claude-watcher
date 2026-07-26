@@ -1,0 +1,203 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "c09346c9aefb",
+  "session_id": "e8c37808-6847-4ba2-862c-707d024232c5",
+  "strategy": "manual-commit",
+  "created_at": "2026-07-26T07:24:52.230929Z",
+  "branch": "fix/perf-and-robustness",
+  "checkpoints_count": 4,
+  "save_step_count": 3,
+  "files_touched": [
+    "Sources/ClaudeWatcher/AgentRegistry.swift",
+    "Sources/ClaudeWatcher/AppDelegate.swift",
+    "Sources/ClaudeWatcher/HostDetector.swift",
+    "Sources/ClaudeWatcher/Session.swift",
+    "Sources/ClaudeWatcher/Transcript.swift"
+  ],
+  "agent": "Claude Code",
+  "model": "",
+  "turn_id": "6d1b406b3ac9",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 2468,
+    "cache_creation_tokens": 2170525,
+    "cache_read_tokens": 77625771,
+    "output_tokens": 460082,
+    "api_call_count": 290
+  },
+  "skill_events_version": 1,
+  "skill_events": [
+    {
+      "id": "claude-skill-toolu_016qKZi6SdB5rqZKfQkhmCHU",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "frontend-design:frontend-design"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "6d1b406b3ac9",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 38,
+        "end": 39,
+        "entry_ids": [
+          "143fe925-3dd4-4115-b0d3-b52742aa8179"
+        ],
+        "tool_use_id": "toolu_016qKZi6SdB5rqZKfQkhmCHU"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_016qKZi6SdB5rqZKfQkhmCHU"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: frontend-design:frontend-design",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "claude-skill-toolu_01PJyq5gRVK3fXBvALKRfViS",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "update-config"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "6d1b406b3ac9",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 635,
+        "end": 636,
+        "entry_ids": [
+          "9833cd82-3e73-4554-bd7a-d48cd9231519"
+        ],
+        "tool_use_id": "toolu_01PJyq5gRVK3fXBvALKRfViS"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01PJyq5gRVK3fXBvALKRfViS"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: update-config",
+        "default_collapsed": true
+      }
+    }
+  ],
+  "session_metrics": {
+    "turn_count": 4
+  },
+  "summary": {
+    "intent": "Prepare and execute a full product launch cycle for the claude-watcher macOS app: marketing assets/copy for LinkedIn and Reddit, distribution advice, a security hardening pass based on peer review feedback, an adversarial 'ship-gate' review process, Apple Developer notarization setup, cutting a signed v0.3.0 release, syncing docs, and a deep self-review of the codebase for bugs.",
+    "outcome": "Shipped v0.3.0: notarized/signed DMG released, Homebrew tap updated, branch protection configured, docs synced. Built a 3-persona adversarial ship-gate skill/hook that caught a real bug (|| vs && logic error losing transcript fields) in a performance fix, which was then corrected and re-verified. Marketing images and copy for LinkedIn/Reddit were produced; Reddit posts got auto-modded/spam-filtered.",
+    "learnings": {
+      "repo": [
+        "claude-watcher is a Swift/SwiftUI menu-bar app reading Claude Code's local status files (~/.claude), local-first with no telemetry, MIT licensed",
+        "Casks/claude-watcher.rb is the source of truth cask; a separate AKharytonchyk/homebrew-claude-watcher tap repo must be manually synced for `brew install` to serve the latest version",
+        "build-app.sh does ad-hoc codesign by default; CWATCH_SIGN_IDENTITY env var gates real Developer ID signing + Hardened Runtime + entitlements",
+        "release.sh must sign the DMG itself before notarizing it, not just notarize — notarize-only DMGs fail spctl with 'no usable signature'",
+        "Transcripts in ~/.claude can reach 70+ MB; parsing full file on every 15s tick was a major perf issue",
+        "AGENTS.md establishes convention: drive the actual .app for smoke tests rather than just trusting compilation",
+        "specs/0001-agent-adapters.md documents the adapter contract (e.g. lastSaid field) — code changes must be checked against it before removing 'dead' fields"
+      ],
+      "code": [
+        {
+          "path": "Sources/ClaudeWatcher/Transcript.swift",
+          "line": 42,
+          "end_line": 46,
+          "finding": "Original detail() read entire file into String and split all lines — 1100ms+ on 70MB transcripts; fixed to read only last ~1MiB tail with fallback to full read"
+        },
+        {
+          "path": "Sources/ClaudeWatcher/Transcript.swift",
+          "line": 55,
+          "finding": "Bug found by ship-gate: used `||` instead of `&&` when checking if tail-parse found both lastPrompt and contextTokens, causing either field to be silently dropped if only one was found in tail; fixed with proper fallback + shrink-detection for rewritten files"
+        },
+        {
+          "path": "Sources/ClaudeWatcher/Session.swift",
+          "line": 1,
+          "finding": "isAlive used kill(pid,0) which is vulnerable to PID reuse; fixed by cross-checking sysctl process start time against session startedAt with 120s tolerance (measured real skew of 0.4-4s)"
+        },
+        {
+          "path": "Sources/ClaudeWatcher/Session.swift",
+          "line": 1,
+          "finding": "pid_t(pid) on oversized pid value from malformed JSON would trap/crash; fixed with pid_t(exactly:)"
+        },
+        {
+          "path": "Sources/ClaudeWatcher/HostDetector.swift",
+          "line": 1,
+          "finding": "Cache keyed by PID never evicted, causing recycled PIDs to return stale host causing risk of focusing wrong terminal app; fixed by pruning to live PIDs"
+        },
+        {
+          "path": "Sources/ClaudeWatcher/AgentRegistry.swift",
+          "line": 1,
+          "finding": "Comment falsely claimed FSEvents watches a not-yet-created directory instantly; verified false via test — fixed by filtering to existing paths + re-arming watcher on tick when dir appears"
+        },
+        {
+          "path": "Sources/ClaudeWatcher/TerminalFocus.swift",
+          "line": 12,
+          "finding": "tty value interpolated into AppleScript string; hardened with alphanumeric allowlist before use to prevent injection"
+        },
+        {
+          "path": "Sources/ClaudeWatcher/main.swift",
+          "line": 5,
+          "finding": "Added single-instance guard checking NSRunningApplication by bundle id + differing PID, exit(0) if duplicate found before creating status item"
+        }
+      ],
+      "workflow": [
+        "Reddit auto-moderation and spam filters can catch even established accounts when posting similar links across multiple subs quickly — space posts out, use modmail to request manual review, put links in comments not post body",
+        "Headless-Chromium screenshot rendering has a rare 'mirror-ghost' compositor artifact triggered specifically by CSS `zoom:2`, not by backdrop-filter or overflow — root-caused via minimal-repro bisection; fix was rendering at 1x instead of 2x zoom",
+        "Homebrew cask sha256 must exactly match built DMG bytes; since signing/notarization changes bytes per build, placeholder zeros used until final release.sh run produces real hash",
+        "Apple notarization requires Developer ID Application cert (not Apple Development/Distribution) plus notarytool credentials (app-specific password or App Store Connect API key)",
+        "Developer ID cert private key lives only in the keychain that generated the CSR — installing the downloaded .cer into the wrong keychain (System vs login) breaks pairing; must be in same keychain as the key, requiring intermediate CA cert (G2 Sub-CA) to establish trust chain",
+        "Keychain Access red 'not trusted' X badge is cosmetic for code-signing certs (evaluates SSL policy, not codeSign policy) — verify with `security verify-cert -p codeSign` instead",
+        "GitHub branch protection with 1-required-approval blocks self-merge even for repo owner/admin; requires explicit --admin bypass flag on gh pr merge, which triggers a permission prompt",
+        "Background agents that stall/hang for 600s+ produce no completion notification, making transcript-based polling unreliable; running personas synchronously (run_in_background:false) is more reliable when the outcome is needed in-turn",
+        "A Stop hook that blocks turn-end until an async subagent-based gate passes creates a deadlock, since async agent results only arrive between turns — must either allow in-flight gate runs or force synchronous execution",
+        "Ship-gate hook only checked working tree diff, meaning committing before running the gate would silently bypass it — a known gap flagged for future tightening"
+      ]
+    },
+    "friction": null,
+    "open_items": null
+  },
+  "initial_attribution": {
+    "calculated_at": "2026-07-26T07:24:12.319664Z",
+    "agent_lines": 116,
+    "agent_removed": 28,
+    "human_added": 0,
+    "human_modified": 0,
+    "human_removed": 0,
+    "total_committed": 116,
+    "total_lines_changed": 144,
+    "agent_percentage": 100,
+    "metric_version": 2
+  },
+  "prompt_attributions": [
+    {
+      "checkpoint_number": 1,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 0,
+      "agent_lines_removed": 0
+    },
+    {
+      "checkpoint_number": 2,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 0,
+      "agent_lines_removed": 0
+    },
+    {
+      "checkpoint_number": 3,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 0,
+      "agent_lines_removed": 0
+    }
+  ]
+}
