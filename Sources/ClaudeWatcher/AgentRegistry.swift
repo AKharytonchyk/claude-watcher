@@ -28,10 +28,12 @@ final class AgentRegistry {
         return AgentRegistry(adapters: adapters)
     }
 
-    /// All declared watch paths (unconditional — a not-yet-created dir should
-    /// still be watched so the first session is caught instantly).
+    /// Watch paths that exist right now. FSEvents silently delivers nothing for
+    /// a path that is absent when the stream is created, so a missing dir is
+    /// left out and picked up when it appears (the caller re-arms).
     func allWatchPaths() -> [String] {
         adapters.flatMap { $0.watchPaths }
+            .filter { FileManager.default.fileExists(atPath: $0) }
     }
 
     /// Live sessions across available adapters.

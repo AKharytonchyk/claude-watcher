@@ -21,8 +21,6 @@ extension Session {
 
     var displayName: String { name ?? projectName }
 
-    var isBusy: Bool { status == "busy" }
-
     /// When the status last changed, if known.
     var statusDate: Date? {
         guard let ms = statusUpdatedAt ?? updatedAt else { return nil }
@@ -43,15 +41,35 @@ extension Session {
         return cwd
     }
 
-    /// Current git branch of the working directory, if any.
-    var gitBranch: String? { ClaudeWatcher_gitBranch(at: cwd) }
-
     /// Whether the owning process is still running.
     /// kill(pid, 0): 0 => alive; EPERM => alive but not ours; ESRCH => gone.
     var isAlive: Bool {
-        if kill(pid_t(pid), 0) == 0 { return true }
-        return errno == EPERM
+        // The file is written by another process, so don't trust the pid: one
+        // outside pid_t's range would trap on conversion, and a non-positive one
+        // would make kill() address a process group or every process rather than
+        // one agent.
+        guard let pid32 = pid_t(exactly: pid), pid32 > 0 else { return false }
+        if kill(pid32, 0) != 0, errno != EPERM { return false }
+        // A session file left behind by a crashed agent names a pid that the
+        // kernel may since have recycled for something unrelated — which would
+        // show as a live agent. When we can compare, require the process to
+        // have started around when the session says it did (observed skew is
+        // a few seconds; a recycled pid is off by far more).
+        guard let declared = startedDate,
+              let actual = processStartTime(pid: pid32) else { return true }
+        return abs(actual.timeIntervalSince(declared)) < 120
     }
+}
+
+/// Kernel start time of a process, without spawning anything. nil if it's gone.
+func processStartTime(pid: pid_t) -> Date? {
+    var info = kinfo_proc()
+    var size = MemoryLayout<kinfo_proc>.stride
+    var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_PID, pid]
+    guard sysctl(&mib, 4, &info, &size, nil, 0) == 0, size > 0 else { return nil }
+    let started = info.kp_proc.p_starttime
+    return Date(timeIntervalSince1970:
+        Double(started.tv_sec) + Double(started.tv_usec) / 1_000_000)
 }
 
 /// Best-effort current branch by reading `.git/HEAD`. Returns a short SHA for

@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let popover = NSPopover()
     private var timer: Timer?
     private var watcher: FileWatcher?
+    private var watchedPaths: [String] = []
     // FSEvents handles instant state changes; the timer only keeps the
     // "time in state" labels fresh, so it can be slow.
     private let refreshInterval: TimeInterval = 15.0
@@ -47,7 +48,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         // Instant updates the moment a watched session file changes.
-        watcher = FileWatcher(paths: model.watchPaths) { [weak self] in
+        syncWatcher()
+    }
+
+    /// (Re)attach the file listener to the watch paths that currently exist.
+    /// On a machine with no agent dir yet there's nothing to watch, so the timer
+    /// carries us until it appears — then this arms FSEvents for real-time updates.
+    private func syncWatcher() {
+        let paths = model.watchPaths
+        guard paths != watchedPaths else { return }
+        watcher?.stop()
+        watchedPaths = paths
+        guard !paths.isEmpty else { watcher = nil; return }
+        watcher = FileWatcher(paths: paths) { [weak self] in
             self?.tick()
         }
         watcher?.start()
@@ -69,6 +82,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         knownWaiting = waitingNow
         baselineTaken = true // don't pulse for agents already waiting at launch
+
+        syncWatcher() // an agent dir may have just appeared (or gone away)
     }
 
     /// Gentle "breathing" pulse of the menu-bar icon — ambient, no focus change.
