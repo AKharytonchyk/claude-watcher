@@ -48,6 +48,10 @@ enum HostDetector {
             cache[key] = info
             out[pid] = info
         }
+        // Keep only the pids still in play: the cache would otherwise grow for
+        // the app's lifetime, and a recycled pid would inherit the previous
+        // process's host (clicking the row would focus the wrong app).
+        cache = out.reduce(into: [:]) { $0[Int32($1.key)] = $1.value }
         return out
     }
 
