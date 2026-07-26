@@ -44,9 +44,11 @@ extension Session {
     /// Whether the owning process is still running.
     /// kill(pid, 0): 0 => alive; EPERM => alive but not ours; ESRCH => gone.
     var isAlive: Bool {
-        // The file is written by another process: a pid outside pid_t's range
-        // would trap on conversion, so treat it as not running.
-        guard let pid32 = pid_t(exactly: pid) else { return false }
+        // The file is written by another process, so don't trust the pid: one
+        // outside pid_t's range would trap on conversion, and a non-positive one
+        // would make kill() address a process group or every process rather than
+        // one agent.
+        guard let pid32 = pid_t(exactly: pid), pid32 > 0 else { return false }
         if kill(pid32, 0) != 0, errno != EPERM { return false }
         // A session file left behind by a crashed agent names a pid that the
         // kernel may since have recycled for something unrelated — which would

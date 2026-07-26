@@ -11,9 +11,17 @@ struct SessionDetail {
 /// Reads transcript detail on demand, cached by file modification time so
 /// repeatedly opening the menu doesn't re-parse an unchanged file.
 final class TranscriptReader {
-    private var cache: [String: (mtime: Date, size: Int, detail: SessionDetail)] = [:]
+    private var cache: [String: (mtime: Date, size: Int, fingerprint: UInt64,
+                                 detail: SessionDetail)] = [:]
     /// Sessions already read in full once, so we never pay for it twice.
     private var fullyRead: Set<String> = []
+    /// How many bytes ending at the previous read point are hashed to notice an
+    /// in-place rewrite. A size check alone only catches the shrink-shaped
+    /// subset — a rewrite that keeps or grows the length leaves it happy. Wide
+    /// enough that a rewrite which shifts content disturbs it; a size-neutral
+    /// edit further back than this is still missed. (Same trade-off, and the
+    /// same 512-byte window, as Irrlicht's transcript tailer.)
+    private static let fingerprintWindow = 512
     private static let allowed = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789")
     /// Only the tail of a transcript is read. The entries we want are the most
     /// recent ones, and reading a long transcript whole is slow enough to stall
@@ -30,15 +38,40 @@ final class TranscriptReader {
         let size = values?.fileSize ?? 0
         let cached = cache[session.sessionId]
         if let cached, cached.mtime == mtime { return cached.detail }
-        // Transcripts are appended to, so what we read before still holds. A file
-        // that SHRANK was rewritten instead, and those values may be gone — drop
-        // them and let it be read afresh.
-        let rewritten = (cached?.size ?? 0) > size
+        // Carried-over values only hold if this is the same content with more
+        // appended: the file must not have shrunk, and the bytes ending where we
+        // last read must be unchanged. Claude Code both appends and rewrites
+        // (rewind, and the transcript prune added in 2.1.208), so the shrink
+        // check alone isn't enough.
+        var rewritten = (cached?.size ?? 0) > size
+        if !rewritten, let cached, cached.fingerprint != 0,
+           fingerprint(of: url, endingAt: cached.size) != cached.fingerprint {
+            rewritten = true
+        }
         if rewritten { fullyRead.remove(session.sessionId) }
         let detail = parse(url, id: session.sessionId, size: size,
                            previous: rewritten ? nil : cached?.detail)
-        cache[session.sessionId] = (mtime, size, detail)
+        cache[session.sessionId] = (mtime, size, fingerprint(of: url, endingAt: size), detail)
         return detail
+    }
+
+    /// Hash of the up-to-`fingerprintWindow` bytes ending at `offset`, anchoring
+    /// the resume point. 0 means "unknown" (nothing read yet, or unreadable), in
+    /// which case the caller keeps trusting the size check alone.
+    private func fingerprint(of url: URL, endingAt offset: Int) -> UInt64 {
+        guard offset > 0, let handle = try? FileHandle(forReadingFrom: url) else { return 0 }
+        defer { try? handle.close() }
+        let window = min(offset, Self.fingerprintWindow)
+        do {
+            try handle.seek(toOffset: UInt64(offset - window))
+            guard let data = try handle.read(upToCount: window), !data.isEmpty else { return 0 }
+            var hash: UInt64 = 0xcbf2_9ce4_8422_2325            // FNV-1a
+            for byte in data {
+                hash ^= UInt64(byte)
+                hash = hash &* 0x0000_0100_0000_01b3
+            }
+            return hash == 0 ? 1 : hash                          // keep 0 for "unknown"
+        } catch { return 0 }
     }
 
     /// Claude Code stores transcripts under a folder that is the cwd with every
